@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>onlineShop — Home</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold fs-3" href="index.html"><span class="text-dark">online</span><span class="text-warning">Shop</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item"><a class="nav-link text-uppercase" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link text-uppercase" href="products.html">Products</a></li>
+        <li class="nav-item"><a class="nav-link text-uppercase" href="about.html">About</a></li>
+        <li class="nav-item"><a class="nav-link text-uppercase" href="contact.html">Contact</a></li>
+        <li class="nav-item ms-3"><a class="btn btn-outline-dark" href="cart.html">Cart (<span id="cartCount">0</span>)</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero hero-capital d-flex align-items-center">
+  <div class="container text-white text-center">
+    <h1 class="display-5 fw-bold">Discover New Trends</h1>
+    <p class="lead mb-4">Upgrade your wardrobe with curated picks — modern, bold, and timeless.</p>
+    <a href="products.html" class="btn btn-gold btn-lg text-dark">Shop Now</a>
+  </div>
+</header>
+
+<!-- FEATURED -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="mb-0">Featured Products</h2>
+      <a href="products.html" class="text-decoration-none">View All →</a>
+    </div>
+    <div id="featuredRow" class="row g-4">
+      <!-- Filled by JS with first 4 products from API -->
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer bg-dark text-white pt-5 pb-4">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <h5>onlineShop</h5>
+        <p class="small">A demo frontend store inspired by online Shop. Built with HTML/CSS/JS and FakeStoreAPI.</p>
+      </div>
+      <div class="col-md-4 mb-3">
+        <h6>Quick Links</h6>
+        <ul class="list-unstyled small">
+          <li><a href="index.html" class="text-white">Home</a></li>
+          <li><a href="products.html" class="text-white">Products</a></li>
+          <li><a href="contact.html" class="text-white">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4 mb-3">
+        <h6>Newsletter</h6>
+        <form id="newsForm">
+          <div class="input-group">
+            <input type="email" id="newsEmail" class="form-control form-control-sm" placeholder="Your email">
+            <button class="btn btn-gold btn-sm" type="submit">Subscribe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="text-center small mt-3">© 2025 onlineShop (Demo)</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// update cart count
+function updateCartCount(){ 
+  const c = JSON.parse(localStorage.getItem('cart')||'[]').length;
+  document.getElementById('cartCount').textContent = c;
+}
+updateCartCount();
+
+// load featured 4 products
+async function loadFeatured(){
+  try{
+    const res = await fetch('https://fakestoreapi.com/products');
+    const data = await res.json();
+    const featured = document.getElementById('featuredRow');
+    featured.innerHTML = '';
+    data.slice(0,4).forEach(p=>{
+      const col = document.createElement('div');
+      col.className='col-sm-6 col-md-3';
+      col.innerHTML = `
+        <div class="card h-100 product-card">
+          <div class="img-wrap"><img src="${p.image}" class="card-img-top p-3" alt="${p.title}"></div>
+          <div class="card-body d-flex flex-column">
+            <h6 class="card-title">${p.title}</h6>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+              <strong>$${p.price}</strong>
+              <div>
+                <button class="btn btn-sm btn-outline-dark me-1" onclick="location.href='product.html?id=${p.id}'">Details</button>
+                <button class="btn btn-sm btn-gold text-dark" onclick="addToCart(${p.id})">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      featured.appendChild(col);
+    });
+  }catch(err){ console.error(err); }
+}
+loadFeatured();
+
+async function addToCart(id){
+  try{
+    const res = await fetch('https://fakestoreapi.com/products/'+id);
+    const p = await res.json();
+    const cart = JSON.parse(localStorage.getItem('cart')||'[]');
+    cart.push({id:p.id,title:p.title,price:p.price,image:p.image,qty:1});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+    alert('Added to cart');
+  }catch(e){ alert('Could not add to cart'); }
+}
+
+document.getElementById('newsForm').addEventListener('submit', function(e){ e.preventDefault(); alert('Subscribed (demo)'); document.getElementById('newsEmail').value=''; });
+</script>
+</body>
+</html>
